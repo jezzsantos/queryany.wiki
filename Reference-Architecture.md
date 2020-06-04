@@ -1,20 +1,24 @@
-Here we discuss what a codebase may look like that requires the use of **QueryAny**.
+Here we demonstrate what a codebase may look like that makes use of **QueryAny**.
 
 ## Context
 
-Imagine that you are building an API (in your favorite WebAPI framework), at some layer of that architecture you are going to implement some domain object.
+Imagine that you are building an API (in your favorite WebAPI framework), at some layer of that architecture you are going to implement some domain object. 
 
-Let's say for the sake of this reference, you are building a product to help people find and borrow a car, in a car sharing product. The main resource and domain you decide to define is around `Cars` themselves. So, you might have an API endpoint that returns a list of `Cars` that are currently available in your area to rent. Forgetting the specific web API framework that you are using, you might decide to delegate the API call to your domain object called `Cars`.
+Let's say for the sake of this reference, that you are building a product to help people find and borrow cars, in a car sharing product. The main API resource and the main domain object you decide to define is around `Cars` themselves. So, you might have an API endpoint that returns a list of `Cars` that are currently available in your area to rent. 
 
-(Obviously, you would never cut and paste any of this code into your codebase (you wouldn't do that, right?). Much of the code we are going to show here is necessarily psuedo-code (because who wants to see all the gory bits right now?). But the patterns are real (taken from real products), and we will point out where you would think it through more in your code.)
+Now, forgetting the specific Web API framework that you are using, and after the call is authorized, caller identified, and rate limited etc, you might decide to forward the API call directly to your domain object called `Cars` to deal with the request.
+
+OK so we will demonstrate how that domain code looks, and hint at how would approach the delicate matter of isolating our domain objects from any persistence technology, or knowledge about how the state of these objects is persisted. Now, you can just focus on applying your domain rules and workflows.
+
+> Note: Obviously, you would never cut and paste any of this code into your codebase (you wouldn't do that, right?). Much of the code we are going to show here is necessarily psuedo-code (because who wants all the gory bits to get in the way?). But the patterns are real (taken from real products), and we will point out where you would think it through more in your code.)
 
 ## Implementation
 
-So, now that you are not thining about your database anymore, and you can now focus on your problem domain, you define the `Cars` domain object something like this:
+So, now that you are not thinking about your database anymore, and you can now focus on your problem domain, you might define the `Cars` domain object something like this:
 ```
 public class Cars : DomainObject
 {
-    public IStorage<TEntity> Storage { get; set; }
+    public IStorage<CarEntity> Storage { get; set; }
     
     public SearchResult<Car> SearchAvailableCars(SearchOptions searchOptions, GetOptions getOptions)
     {
@@ -24,15 +28,13 @@ public class Cars : DomainObject
     ...
 }
 ```
-Where `DomainObject` (just go with the naming for now) is just a marker class for this example, but in reality might provide some base services to your domain objects.
+Where `DomainObject` (just go with the naming for now) is just a marker class for this example, but in reality might provide some base services to your domain objects in a real implementation.
 
-And, where `SearchOptions` provides options for the caller to: limit, sort, order, etc, and `GetOptions` provides options for the caller to expand the hierarchy of the returned resultset, should the resultset return child resources. These are pretty standard things for an API to want to provide to callers. Don't worry about this stuff just yet.
+And, where `SearchOptions` provides options for the caller to: limit, sort, order, etc, and `GetOptions` provides options for the caller to expand the hierarchy of the returned entities in the result set, should the result set return child resources. These are pretty standard things for an API to want to provide to callers. Don't worry about this stuff just yet. It is optional.
 
-Now, `IStorage<TEntity>` is your generic interface to access all the things you might want to do with your persistence layer. Obviously, the instance of this thing will be injected by your DI container (which you would always be using of course, to decouple our domain objects from their adapters to IO channels!)
+Now, `IStorage<TEntity>` is your generic interface to access all the things you might want to do with your persistence layer. Obviously, the real instance of this thing will be injected by your DI container (which you would always be using of course, to decouple our domain objects from their adapters to any IO channels that they use!).
 
-We will just focus on what you need to do wth it for this example.
-
-So, to keep it simple, we define this interface something like this, which gives you the basics for use by any API:
+So, to keep it simple, we define the `IStorage<TEntity>` interface something like this, which gives you the basics for use by any domain object:
 ```
 public interface IStorage<TEntity>
     {
@@ -56,13 +58,13 @@ Now, focus on this method specifically: `SearchResults<TEntity> Query<TEntity>(Q
 
 This method is the one that you are going to use to retrieve the collection of `CarEntity` that you want. And you will need to give this method a query to find the correct collection of cars, and also you will want to: limit, sort, order and control the attributes coming back in the list of cars (for efficiency).
 
-OK, but first what does `CarEntity` look like? A simple DTO like this:
+OK, but first what does `CarEntity` look like? A simple DTO/POCO like this:
 ```
 public class CarEntity : IKeyedEntity
 {
     public string Id { get; set; }
 
-    public CarModel Model { get; set; } // Make, Model, Year, etc
+    public CarModel Model { get; set; } // eg. Make, Model, Year, etc
 
     public DateTime CreatedOnUtc { get; set; }
 
@@ -75,6 +77,6 @@ public interface IKeyedEntity
 }
 ```
 
-Just ignore the obsession with primitives here (we are trying to keep things simple for you).
+Just ignore the obsession with primitives here (we are trying to keep things simple for this example).
 
 OK, so now 
