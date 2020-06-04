@@ -1,3 +1,3 @@
 # Documentation
 
-* [Reference Architecture](Reference-Architecture.md)
+* [Reference Architecture](Reference-Architecture)
