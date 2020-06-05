@@ -4,13 +4,15 @@ Here we demonstrate what a codebase may look like that makes use of **QueryAny**
 
 Imagine that you are building an API (in your favorite WebAPI framework), at some layer of that architecture you are going to implement some domain object. 
 
-Let's say for the sake of this reference, that you are building a product to help people find and borrow cars, in a car sharing product. The main API resource and the main domain object you decide to define is around `Cars` themselves. So, you might have an API endpoint that returns a list of `Cars` that are currently available in your area to rent. 
+Let's say for the sake of this reference, that you are building a product to help people find and borrow cars, in a car sharing product. The main API resource and the main domain object you decide to define is around `Cars` themselves. 
 
-Now, forgetting the specific Web API framework that you are using, and after the call is authorized, caller identified, and rate limited etc, you might decide to forward the API call directly to your domain object called `Cars` to deal with the request.
+So, you might have an API endpoint that returns a list of *available* `Cars` that are currently available in your area to rent. 
 
-OK so we will demonstrate how that domain code looks, and hint at how would approach the delicate matter of isolating our domain objects from any persistence technology, or knowledge about how the state of these objects is persisted. Now, you can just focus on applying your domain rules and workflows.
+Now, forgetting the specific Web API framework that you are using, after the incoming call is authorized, caller identified, and rate limited etc, you might decide to forward the API call directly to your domain object called `Cars` to deal with the request. (We are obviously going to hide other details in this call chain too just for simplicity)
 
-> Note: Obviously, you would never cut and paste any of this code into your codebase (you wouldn't do that, right?). Much of the code we are going to show here is necessarily psuedo-code (because who wants all the gory bits to get in the way?). But the patterns are real (taken from real products), and we will point out where you would think it through more in your code.)
+OK, so we will demonstrate how that domain code looks, and hint at how would approach the delicate matter of isolating our domain objects from any persistence technology, or knowledge about how the state of these objects is persisted. Now, you can just focus on applying your domain rules and workflows.
+
+> Note: **Obviously, you would never cut and paste any of this code into your codebase (you wouldn't do that, right?). Much of the code we are going to show here is necessarily psuedo-code (because who wants all the gory bits to get in the way?). But the patterns are real (taken from real products), and we will point out where you would think it through more in your code.)**
 
 ## Implementation
 
@@ -28,11 +30,13 @@ public class Cars : DomainObject
     ...
 }
 ```
-Where `DomainObject` (just go with the naming for now) is just a marker class for this example, but in reality might provide some base services to your domain objects in a real implementation.
+Where `DomainObject` (just go with the naming for now) is just a marker class used only in this example, but in reality might provide some base services to your domain objects in a real implementation.
 
-And, where `SearchOptions` provides options for the caller to: limit, sort, order, etc, and `GetOptions` provides options for the caller to expand the hierarchy of the returned entities in the result set, should the result set return child resources. These are pretty standard things for an API to want to provide to callers. Don't worry about this stuff just yet. It is optional.
+And, where `SearchOptions` provides options for the caller to: limit, sort, order, etc, and `GetOptions` provides options for the caller to expand the hierarchy of the returned entities in the result set, should the result set return child resources. These are pretty standard things for an API to want to provide control of to its callers. Don't worry about this stuff just yet. It is optional.
 
-Now, `IStorage<TEntity>` is your generic interface to access all the things you might want to do with your persistence layer. Obviously, the real instance of this thing will be injected by your DI container (which you would always be using of course, to decouple our domain objects from their adapters to any IO channels that they use!).
+Now, `IStorage<TEntity>` is your generic interface to access all the things you might want to do with your persistence layer. Obviously, the real instance of this thing will be injected by your DI container 
+
+> (which you would always be using of course, to decouple your domain objects from their adapters to any IO repositories that they need to use!).
 
 So, to keep it simple, we define the `IStorage<TEntity>` interface something like this, which gives you the basics for use by any domain object:
 ```
@@ -100,3 +104,14 @@ It might be a simple as this:
         return cars;
     }
 ```
+
+As you can see the only knowledge this layer of code has of your persistence layer is:
+1. Your domain has things called `xxxEntity` and that is where the state of your domain is persisted.
+1. `IStorage<TEntity> is your gateway to that state.
+1. Your domain must know that the `CarEntity` it wants are defined in a simple one-level data structure (hierarchical data structures coming soon).
+
+What you don't have to know anymore:
+1. How to use any ORM
+1. Assume q relational database design
+1. Where the data is actually persisted. eg. which IO device.
+
