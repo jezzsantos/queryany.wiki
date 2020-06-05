@@ -77,9 +77,9 @@ public interface IKeyedEntity
 }
 ```
 
-Just ignore the obsession with primitives here (we are trying to keep things simple for this example).
+> Just ignore the obsession with primitives here (we are trying to keep things simple for you for this example).
 
-OK, so now let's implement the method `SearchResult<Car> SearchAvailable(SearchOptions searchOptions, GetOptions getOptions)`.
+OK, so now let's implement the `SearchAvailable()` method.
 
 It might be a simple as this:
 
@@ -88,7 +88,7 @@ It might be a simple as this:
     {
         var query = Query
             .From<CarEntity>()
-            .Where<CarEntity>(e => e.IsAvailable)
+            .Where<CarEntity>(e => e.IsAvailable) // Obviously just an example!
             .Select<CarEntity>(e => e.Id);
 
         var cars = Storage.Query(query, searchOptions);
