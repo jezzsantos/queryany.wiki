@@ -68,6 +68,8 @@ public class CarEntity : IKeyedEntity
 
     public DateTime CreatedOnUtc { get; set; }
 
+    public DateTime OccupiedUntilUtc { get; set; }
+
     ...other attributes
 }
 
@@ -88,12 +90,12 @@ It might be a simple as this:
     {
         var query = Query
             .From<CarEntity>()
-            .Where<CarEntity>(e => e.IsAvailable) // Obviously just an example!
+            .Where<CarEntity>(e => e.OccupiedUntilUtc, Condition.LT, DateTime.UtcNow) // Obviously just an example way of determining this!
             .Select<CarEntity>(e => e.Id);
 
         var cars = Storage.Query(query, searchOptions);
 
-        //Do what you have to do any expansions in GetOptions
+        // Do what you have to do any expansions defined in GetOptions
 
         return cars;
     }
