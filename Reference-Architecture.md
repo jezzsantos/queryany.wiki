@@ -116,3 +116,6 @@ What you don't have to know anymore:
 1. Where the data is actually persisted. eg. which IO device.
 1. Constructing queries is done based on reflection of the actual Entities that you have defined, and is fully typed. No guessing, no ugly strings!
 
+## See it in code
+
+Reference Implementation: https://github.com/jezzsantos/queryany/tree/master/samples/ri
