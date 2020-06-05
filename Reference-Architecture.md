@@ -107,11 +107,12 @@ It might be a simple as this:
 
 As you can see the only knowledge this layer of code has of your persistence layer is:
 1. Your domain has things called `xxxEntity` and that is where the state of your domain is persisted.
-1. `IStorage<TEntity> is your gateway to that state.
-1. Your domain must know that the `CarEntity` it wants are defined in a simple one-level data structure (hierarchical data structures coming soon).
+1. `IStorage<TEntity>` is your single gateway to that state.
+1. Your domain must know that the `CarEntity` it wants are defined in a simple one-level data structure. Your domain could access other resources to in the same way (note: query Joins are coming soon)
 
 What you don't have to know anymore:
 1. How to use any ORM
-1. Assume q relational database design
+1. Assume relational database design, or any relationships.
 1. Where the data is actually persisted. eg. which IO device.
+1. Constructing queries is done based on reflection of the actual Entities that you have defined, and is fully typed. No guessing, no ugly strings!
 
