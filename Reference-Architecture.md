@@ -20,7 +20,7 @@ public class Cars : DomainObject
 {
     public IStorage<CarEntity> Storage { get; set; }
     
-    public SearchResult<Car> SearchAvailableCars(SearchOptions searchOptions, GetOptions getOptions)
+    public SearchResult<Car> SearchAvailable(SearchOptions searchOptions, GetOptions getOptions)
     {
         ...code to get the cars from persistence
     }
@@ -79,17 +79,21 @@ public interface IKeyedEntity
 
 Just ignore the obsession with primitives here (we are trying to keep things simple for this example).
 
-OK, so now let's implement the method `SearchResult<Car> SearchAvailableCars(SearchOptions searchOptions, GetOptions getOptions)`.
+OK, so now let's implement the method `SearchResult<Car> SearchAvailable(SearchOptions searchOptions, GetOptions getOptions)`.
 
 It might be a simple as this:
 
 ```
-    public SearchResult<Car> SearchAvailableCars(SearchOptions searchOptions, GetOptions getOptions)
+    public SearchResult<Car> SearchAvailable(SearchOptions searchOptions, GetOptions getOptions)
     {
-        var query = Query.From<CarEntity>().Where<CarEntity>(e => e.IsAvailable).Select<CarEntity>(e => e.Id);
+        var query = Query
+            .From<CarEntity>()
+            .Where<CarEntity>(e => e.IsAvailable)
+            .Select<CarEntity>(e => e.Id);
+
         var cars = Storage.Query(query, searchOptions);
 
-        //Do what you have to do expansions in GetOptions
+        //Do what you have to do any expansions in GetOptions
 
         return cars;
     }
