@@ -1,14 +1,36 @@
-In the design of QueryAny we aimed to provide two things:
-1. A fluent **language** that developers can use to construct queries across their repositories.
+In the design of QueryAny we aimed to achieve two things:
+1. A fluent **language** that developers can use to construct queries across various repository technologies.
 2. A **model** that repository developers can use to implement their `IStorage<TEntity>` repository implementations (using QueryAny).
 
 # The Language
 
-We wanted a familiar language that looked and felt a little like LINQ, and a little like SQL, but not exactly, since we recognise that their are real constraints to what QueryAny must do to access no-SQL type repositories. 
+We wanted a familiar language that looked and felt a little like LINQ, and a little like SQL, but not exactly, since it can be neither, and because we recognise that there are real constraints to what QueryAny must do to be access to access SQL and no-SQL type repositories. 
 
 For example: we can't realistically expect to support all the features of SQL (as a language) since No-SQL repositories would not be able to implement them, so the language is necessarily restricted.
 
 > It is worth noting that when we say No-SQL repositories, we are not including No-SQL Graph stores.
+
+The language was necessarily designed to be a _fluent language_, to make it familiar to use and to be discoverable for developers. (unlike LINQ-to-SQL that often requires the developer to observe examples in order to access all its forms).
+
+
+## Language Objectives
+
+### Assumptions
+* We assume that a single repository (eg. database, or store) will contain one or more collections (eg. tables, buckets, containers, etc).
+* We assume that a developer will wish to search for and retrieve a **whole entity** from a single collection in the repository
+* We assume that a developer may want to search for and retrieve an **aggregated entity** from several collections the repository (explicitly or implicitly related in the repository).
+
+### Capabilities & Features
+
+* Be able to query for a whole single entity from a repository. Requires -> `Entity Naming` | `Field Conditions`
+* Be able to query for a partial single entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Field Selection`
+* Be able to query for an whole aggregate entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Entity Joining`
+* Be able to query for an partial aggregate entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Entity Joining` | `Field Selection`
+
+There will be some capabilities that are supported by some types of repositories that are definitely not achievable across all types of repositories, and these are out of the scope of what QueryAny can do (or should) do.
+
+* Navigating No-SQL graph repositories
+* Certain features of SQL: ???
 
 ## Language Syntax
 
