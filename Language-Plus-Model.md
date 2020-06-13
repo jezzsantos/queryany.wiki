@@ -204,13 +204,16 @@ Would have a JSON model like this:
                     "Condition": {
                         "FieldName": "CreatedDateUc",
                         "Operator": "GreaterThan",
-                        "Value": "\  / Date(1592008014728) \  /"
+                        "Value": "2020-06-13T12:00:00.000Z"
                     },
                     "Operator": "And"
                 }
             ]
         }
-    ]
+    ],
+    "Options": {
+        "IsEmpty": false
+    }
 }
 ```
 
