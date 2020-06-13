@@ -2,7 +2,7 @@ Here we demonstrate what a codebase may look like that makes use of **QueryAny**
 
 ## Context
 
-Imagine that you are building an API (in your favorite WebAPI framework - ours is [ServiceStack](www.servicestack.net)), at some layer of that architecture you are going to implement some domain objects. 
+Imagine that you are building an API (in your favorite Web API framework - ours is [ServiceStack](www.servicestack.net)), at some layer of that architecture you are going to implement some domain objects. 
 
 Let's say for the sake of this reference, that you are building a product to help people find and borrow cars, in a car sharing product. The main API resource and the main domain object you decide to define is around `Cars` themselves. 
 
@@ -52,7 +52,7 @@ So, to keep it simple, we define the `IStorage<TEntity>` interface something lik
 
         TEntity Get(string id);
 
-        QueryResults<TEntity> Query(Query query, SearchOptions options);
+        QueryResults<TEntity> Query(QueryClause query, SearchOptions options);
 
         long Count();
     }
@@ -95,8 +95,8 @@ It might be a simple as this:
     {
         var query = Query
             .From<CarEntity>()
-            .Where<CarEntity>(e => e.OccupiedUntilUtc, Condition.LT, DateTime.UtcNow) // Obviously just an example way of determining this for this sample!
-            .Select<CarEntity>(e => e.Id);
+            .Where<CarEntity>(car => car.OccupiedUntilUtc, ConditionOperator.LessThan, DateTime.UtcNow) // Obviously just an example way of determining this for this sample!
+            .Select<CarEntity>(car => car.Id);
 
         var cars = Storage.Query(query, searchOptions);
 
@@ -122,6 +122,6 @@ What you don't have to know anymore:
 
 What this now means is that your domain logic will never care about where the data comes from anymore. It is totally portable when you decide to change persistence stores, or more likely when your product grows to the point that you want to split the 1cars1 service out into its own service, and may decide then to change how its persisted for performance.
 
-## See it in code
+## See full example
 
-If you prefer to see this example implemented in real working code, head over our reference Implementation: https://github.com/jezzsantos/queryany/tree/master/samples/ri
+If you want to see the full example implemented in real working code, head over our reference Implementation: https://github.com/jezzsantos/queryany/tree/master/samples/ri
