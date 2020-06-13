@@ -59,15 +59,15 @@ Query.From<CustomerEntity>()
 
 ### Where
 
-The `Where` method creates conditions for the query. 
+The `Where` methods creates conditions for the query. 
 
-QueryAny supports multiple conditions that can be logically `AND`ed and logically `OR`ed together, and even supports nested conditions for supporting complex conditions.
+QueryAny supports multiple where statements that can be logically `AND`ed and logically `OR`ed together, and even supports nested where statementsfor supporting complex conditions.
 
 Any datatype of any field in the entity can be used in the evaluation of the condition.
 
 Several evaluation operators are supported: `EqualTo`, `GreaterThan`, `GreaterThanEqualTo`, `LessThan`, `LessThanEqualTo`, `NotEqualTo`
 
-> Constraint: there must be at least one `Where` statement in the query.
+> Constraint: there must be at least one `Where` or `WhereAll` statement in the query.
 
 **Example: simple logical conditional**
 
@@ -89,7 +89,7 @@ Query.From<CustomerEntity>()
 
 ### Select
 
-By default, all fields from all entities will be returned in query results.
+By default, all fields from all entities will be returned in query results. The use of the `Select` method is optional.
 
 Use `Select` method to restrict the fields returned in the query results.
 
