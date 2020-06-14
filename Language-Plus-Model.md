@@ -4,33 +4,45 @@ In the design of QueryAny we aimed to achieve two things:
 
 # The Language
 
-We wanted a familiar language to developers that looked and felt a little like LINQ, and a little bit like SQL, but not exactly like that, since this language cannot be either, and because we recognise that there are real constraints to what QueryAny must be generalised to, to be able to access both SQL and no-SQL type repositories.
+We wanted a familiar language to developers that looked and felt a little like LINQ, and a little bit like SQL, but not exactly like that, since this language cannot be either, and because we recognise that there are real constraints to what QueryAny must be generalised to, to be able to access: SQL, no-SQL and other types of repositories.
 
-For example: we can't realistically expect to support all the features of SQL (as a language) since No-SQL repositories would not be able to implement them (as SQL repositories would), so the language is necessarily restricted.
+For example: we can't realistically expect to support all the optimization features of SQL (as a language) since No-SQL repositories would not be able to implement them (as SQL repositories would), so the language is necessarily restricted.
 
-> It is worth noting that when we say No-SQL repositories, we are not including No-SQL Graph stores.
+> It is worth noting that when we try to include No-SQL repositories, we are specifically excluding No-SQL Graph repositories.
 
-The language of QueryAny was necessarily designed to be a _fluent language_, to make it familiar to use, and to be highly discoverable for developers. (unlike LINQ-to-SQL that often requires the developer to observe examples in order to learn and access all its forms).
+The language of QueryAny was necessarily designed to be a _fluent language_, to make it familiar to use, and to be highly discoverable for developers. (Unlike more flexible and variable languages like LINQ-to-SQL that often requires the developer to observe its capabilities in multiple examples in order to learn and access all its features).
 
-## Language Objectives
+## Design Assumptions
 
-### Design Assumptions
+It is always useful to state the assumptions that inform a design, so that consumers of the design can understand its applicability to their specific context, and expose its design, trade-offs, compromises and limitations.
 
-#### Developer Motivations
+### Developer Motivations
 
-To define a generalised repository layer for access by your domain logic has many unquestionable advantages when designing and implementing many software products and services sustainably over time. However, there are general trade-offs that have to be made between: performance and maintainability to achieve these benefits.
+To define a generalised repository layer for access by your domain logic has many unquestionable advantages when designing and implementing many software products and services sustainably over time. These advantages are obtained by disciplines such as: separation of concerns, de-coupling, testability, inversion of control, layering, etc.
 
-We assume that the developer using QueryAny understands these kinds of trade-offs, and is willing to compromise performance and data access efficiency over creating a highly maintainable and changeable code base. That they understand that when it comes to optimizing certain areas of their codebases, they must compromise maintainability and introduce complexity to achieve the maximum efficiencies that various technologies provide.
+However, as with any design, there are general trade-offs that have to be made between: performance and maintainability to achieve these advantages. 
 
-> If that is not a generally acceptable compromise, then developers won't find much value in repository patterns that are achievable with libraries like QueryAny.
+> As designs become more performance-optimized they also attract far more complexity and brittleness.
 
-#### Developer Acceptance
+We assume that the developer using QueryAny understands these kinds of trade-offs over time in their software products and services, and is willing to compromise early performance-optimization over highly maintainable, flexible and ordered code base. That they also understand that when it comes to optimizing certain areas of their codebases, in those areas they also compromise maintainability and will introduce more complexity to attain the maximum performance-efficiencies that various technologies may provide.
+
+> Highly maintainable/ordered systems, can be performance-optimized in any area. But highly performance-optimized systems generally become far to complex and brittle to make maintainable some time later.
+
+If these design principles are not generally accepted, then developers won't find much value in repository patterns that are achievable with libraries like QueryAny.
+
+### Developer Acceptance
+
+These are the assumptions we have of the various repositories that are accessible by QueryAny:
 
 * We assume that a single repository (eg. database, or store) will contain one or more collections (eg. tables, buckets, containers, etc).
-* We assume that a developer will wish to search for and retrieve a **whole entity** from a single collection in the repository
-* We assume that a developer may want to search for and retrieve an **aggregated entity** from several collections the repository (explicitly or implicitly related in the repository).
+* We assume that a developer will wish to search for and retrieve a **whole entity** from a single collection in the repository, OR
+* We assume that a developer may want to search for and retrieve an **aggregated entity** from several collections the repository (explicitly or implicitly related in the repository). 
+* We do not assume any repository implements referential integrity
+* We do not assume any repository implements normalisation.
 
 ### Capabilities & Features
+
+These are the capabilities that we assume developers are comfortable with accepting as necessary limitations of QueryAny:
 
 * Be able to query for a whole single entity from a repository. Requires -> `Entity Naming` | `Field Conditions`
 * Be able to query for a partial single entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Field Selection`
@@ -39,103 +51,12 @@ We assume that the developer using QueryAny understands these kinds of trade-off
 
 There will be some capabilities that are supported by some types of repositories that are definitely not achievable across all types of repositories, and these are out of the scope of what QueryAny can do (or should) do.
 
-* Navigating No-SQL graph repositories
-* Certain features of SQL: ???
+* Not navigating No-SQL graph repositories
+* Not optimizing for certain features of SQL: ???
 
 ## Language Syntax
 
-### From
-
-A query must start by defining the primary entity being queried.
-
-**Example:**
-
-```
-Query.From<CustomerEntity>()
-```
-
-The `From`<TEntity> method alone does not define any useful query, it must be combined with a `Join()` or '`Where()` method call.
-
-`TEntity` must implement `INamedEntity` that defines the name of the entity in the repository.
-
-> Naming Rule: If no name is defined (ie.`INamedEntity.EntityName` returns null) QueryAny will derive the name of the entity from the class name. The convention is to name these classes `XXXEntity`, and if that convention is used, then the entity name will be derived as `XXX`. Otherwise, the name of the entity will be assumed to be `Unknown`. 
-
-### Join
-
-The `From<TEntity>` method defines a primary entity in the repository, but you can also join on any field of that entity to another entity in the repository. This allows you to logically join data in the query results across several entities in the repository.
-
-> Constraint: You can only join on another entity once.
-
-> Note: Referential Integrity between entities in a repository is a concern of the repository implementation only - QueryAny does not understand, nor enforce referential integrity.
-
-QueryAny does support the 4 logical joins (defined by SQL and set theory): `Inner (default)`, `Left`, `Right` and `Outer`.
-
-> Note: Inner joins are the default unless otherwise stated.
-
-**Example: single join to get another entity (in a one-to-one relationship)**
-
-```
-Query.From<CustomerEntity>()
-	.Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
-```
-
-**Example: multiple joins to get other entities (in a one-to-one relationships)** 
-
-```
-Query.From<CustomerEntity>()
-	.Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
-	.AndJoin<PreferencesEntity, string>(customer => customer.Id, preferences => preferences.CustomerId, JoinType.Outer)
-```
-
-> Coming Soon: Joins to collections of other entities
-
-### Where
-
-The `Where` methods creates conditions for the query. 
-
-QueryAny supports multiple where statements that can be logically `AND`ed and logically `OR`ed together, and even supports nested where statementsfor supporting complex conditions.
-
-Any datatype of any field in the entity can be used in the evaluation of the condition.
-
-Several evaluation operators are supported: `EqualTo`, `GreaterThan`, `GreaterThanEqualTo`, `LessThan`, `LessThanEqualTo`, `NotEqualTo`
-
-> Constraint: there must be at least one `Where` or `WhereAll` statement in the query.
-
-**Example: simple logical conditional**
-
-```
-Query.From<CustomerEntity>()
-	.Where(customer => customer.Id, EqualTo, "25")
-	.OrWhere(customer => customer.Id, EqualTo, "75")
-```
-
-**Example: complex nested logical conditionals**
-
-```
-Query.From<CustomerEntity>()
-	.Where(customer => customer.Id, EqualTo, "25")
-	.OrWhere(subQuery =>
-		subQuery.Where(customer => customer.Id, NotEqualTo, "25")
-		.AndWhere(customer => customer.CreatedDateUc, GreaterThan, now))
-```
-
-### Select
-
-By default, all fields from all entities will be returned in query results. The use of the `Select` method is optional.
-
-Use `Select` method to restrict the fields returned in the query results.
-
-**Example: restricted fields of primary entity**
-
-```
-Query.From<CustomerEntity>()
-	.Where(customer => customer.Id, EqualTo, "25")
-	.Select(customer => customer.Id)
-	.Select(customer => customer.Name)
-```
-
-> Coming Soon: Selecting multiple properties from joined entities
-
+See the [Language reference](Language-Reference.md)
 # The Model 
 
 The model that is provided by the query language defines the structure of the query to implementers of the `IStorage<TEntity>` repository interface. 
