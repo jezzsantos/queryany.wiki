@@ -168,7 +168,9 @@ Would have a JSON model like this:
 ```
 ## Notes to Implementers
 
-When implementing a Query or search method that uses `QueryAny.QueryClause` as an input for the query, the following notes should help decide how to structure the implementation.
+When implementing a Query or Search method that uses `QueryAny.QueryClause` as an input to define the query, the following notes should help decide how to structure the implementation.
+
+> The [StorageSpecBase](samples/ri/Storage.UnitTests/StorageSpecBase.cs) is a useful test specification to examine for testing any implementation of `IStorage<TEntity>`.
 
 ### Query Method
 
