@@ -56,28 +56,25 @@ There will be some capabilities that are supported by some types of repositories
 
 ## Language Syntax
 
-See the [Language reference](Language-Reference.md)
+See the [Language Reference](Language-Reference)
+
 # The Model 
 
-The model that is provided by the query language defines the structure of the query to implementers of the `IStorage<TEntity>` repository interface. 
+The query language defines a structure of the query to implementers of the `IStorage<TEntity>` repository interface. This is the model used to drive the specific repository technology implementation.
 
-For example: lets say that you wanted to write you implementation of `IStorage<TEntity>` for a JSON file system.
+For example: let's say that you wanted to write an implementation of `IStorage<TEntity>` for a JSON file system. You may decide to store all data in one JSON file, or you may decide to store a container of data in a different file (by the name of that container). You may decide to store the data as NV pairs or as a whole document. The design choice is entirely yours.
 
-You may decide to store all entities in one JSON file, or you may decide to store each kind of entity in a different file (by the name of that entity). The choice is entirely yours.
-
-But to do that you will need an object model in code to help you navigate your repository and find the query results.
-
-This is what the model helps you do.
+But to do any of this you will need an object model in code that describes the developers' query, to help you navigate your repository and extract the right query results.
 
 ## QueryClause
 
 The `QueryClause` defines the entire query, and is the root of the model.
 
-Each query will include the information about the `Entities` (the primary entity and any joined entities), and will include data about each of the `Where` conditions.
+Each query will include the information about all the `Entities` involved (the **primary entity** and any joined entities), and will include all the data about each of the `Where` conditions, and any `Options`.
 
-You would navigate into a specific entity to discover information about its `Join`, and its `Selects`  
+In essence, you would navigate into a specific entity to discover information about its specific `Join`, and its `Selects`.
 
-Example: a fully fledged QueryClause
+Example: a fully fledged `QueryClause` like this:
 
 ```
             var query = Query.From<CustomerEntity>()
