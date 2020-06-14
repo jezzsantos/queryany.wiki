@@ -75,13 +75,13 @@ Query.From<CustomerEntity>()
 		.AndWhere(customer => customer.CreatedDateUc, GreaterThan, now))
 ```
 
-## Select
+## Select (Restriction)
 
-By default, all fields from all entities will be returned in query results. The use of the `Select` method is optional.
+By default, all fields from the primary entity will be returned in query results. The use of the `Select` method is optional.
 
-Use `Select` method to restrict the fields returned in the query results.
+Use `Select` method to restrict the fields returned in the query results, all other fields are returned as null (or default values).
 
-**Example: restricted fields of primary entity**
+**Example: restrict returned fields of primary entity**
 
 ```
 Query.From<CustomerEntity>()
@@ -90,11 +90,27 @@ Query.From<CustomerEntity>()
 	.Select(customer => customer.Name)
 ```
 
-> Coming Soon: Selecting multiple properties from joined entities
+## SelectAs (Projection)
+
+If another entity is joined to the primary entity, it is possible to project any field from the joined entity into the value of a field of the primary entity. This is one way aggregate entities can be constructed.
+
+Use the `SelectAs` method to *project* a joined field into a field of the primary entity.
+
+> Note: If you define any `SelectAs` clauses, you must define all select clauses for all fields that you require in the result set.
+
+**Example: project a joined field into a field of the primary entity**
+
+```
+Query.From<CustomerEntity>()
+        .Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
+	.Where(customer => customer.Id, EqualTo, "25")
+	.Select(customer => customer.Id)
+	.SelectAs<ProfileEntity>(profile => profile.Avatar, customer => customer.AvatarPicture)
+```
 
 ## Other Notes
 
-### Aggregations
+### Get Aggregations
 
 If you decide that an instance of your implementation of `IStorage<TEntity>` should be creating an entity from an aggregate of collections from a specific repository, you may want to consider using a `QueryAny.QueryClause` in your implementation of `IStorage<TEntity>.Get(string id)`. 
 
