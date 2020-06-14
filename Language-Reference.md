@@ -1,4 +1,6 @@
-### From
+The following is a description of the QueryAny language, used by developers in their domain logic, to access data from any repository.
+
+## From
 
 A query must start by defining the primary entity being queried.
 
@@ -14,7 +16,7 @@ The `From`<TEntity> method alone does not define any useful query, it must be co
 
 > Naming Rule: If no name is defined (ie.`INamedEntity.EntityName` returns null) QueryAny will derive the name of the entity from the class name. The convention is to name these classes `XXXEntity`, and if that convention is used, then the entity name will be derived as `XXX`. Otherwise, the name of the entity will be assumed to be `Unknown`. 
 
-### Join
+## Join
 
 The `From<TEntity>` method defines a primary entity in the repository, but you can also join on any field of that entity to another entity in the repository. This allows you to logically join data in the query results across several entities in the repository.
 
@@ -43,7 +45,7 @@ Query.From<CustomerEntity>()
 
 > Coming Soon: Joins to collections of other entities
 
-### Where
+## Where
 
 The `Where` methods creates conditions for the query. 
 
@@ -73,7 +75,7 @@ Query.From<CustomerEntity>()
 		.AndWhere(customer => customer.CreatedDateUc, GreaterThan, now))
 ```
 
-### Select
+## Select
 
 By default, all fields from all entities will be returned in query results. The use of the `Select` method is optional.
 
@@ -90,3 +92,16 @@ Query.From<CustomerEntity>()
 
 > Coming Soon: Selecting multiple properties from joined entities
 
+## Other Notes
+
+### Aggregations
+
+If you decide that an instance of your implementation of `IStorage<TEntity>` should be creating an entity from an aggregate of collections from a specific repository, you may want to consider using a `QueryAny.QueryClause` in your implementation of `IStorage<TEntity>.Get(string id)`. 
+
+For example, executing this against your repository:
+```
+var query = Query.From<CustomerEntity>()
+                .Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
+                .Where(customer => customer.Id, ConditionOperator.EqualTo, id)
+```
+That way you can return an aggregate entity from the repository instead of just part of an entity from one collection in the repository.
