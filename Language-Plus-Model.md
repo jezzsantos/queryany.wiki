@@ -166,11 +166,11 @@ Would have a JSON model like this:
     }
 }
 ```
-### Notes to Implementers
+## Notes to Implementers
 
 When implementing a Query or search method that uses `QueryAny.QueryClause` as an input for the query, the following notes should help decide how to structure the implementation.
 
-#### Query Method
+### Query Method
 
 1. if a null query is passed to a search function, then it should return no query results.
 1. `query.Options.IsEmpty` is a special case that indicates that there cannot be any `Where` conditions defined, and therefore the query should always return *no results*.
