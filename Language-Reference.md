@@ -1,1 +1,92 @@
-the syntax of the language
+### From
+
+A query must start by defining the primary entity being queried.
+
+**Example:**
+
+```
+Query.From<CustomerEntity>()
+```
+
+The `From`<TEntity> method alone does not define any useful query, it must be combined with a `Join()` or '`Where()` method call.
+
+`TEntity` must implement `INamedEntity` that defines the name of the entity in the repository.
+
+> Naming Rule: If no name is defined (ie.`INamedEntity.EntityName` returns null) QueryAny will derive the name of the entity from the class name. The convention is to name these classes `XXXEntity`, and if that convention is used, then the entity name will be derived as `XXX`. Otherwise, the name of the entity will be assumed to be `Unknown`. 
+
+### Join
+
+The `From<TEntity>` method defines a primary entity in the repository, but you can also join on any field of that entity to another entity in the repository. This allows you to logically join data in the query results across several entities in the repository.
+
+> Constraint: You can only join on another entity once.
+
+> Note: Referential Integrity between entities in a repository is a concern of the repository implementation only - QueryAny does not understand, nor enforce referential integrity.
+
+QueryAny does support the 4 logical joins (defined by SQL and set theory): `Inner (default)`, `Left`, `Right` and `Outer`.
+
+> Note: Inner joins are the default unless otherwise stated.
+
+**Example: single join to get another entity (in a one-to-one relationship)**
+
+```
+Query.From<CustomerEntity>()
+	.Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
+```
+
+**Example: multiple joins to get other entities (in a one-to-one relationships)** 
+
+```
+Query.From<CustomerEntity>()
+	.Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
+	.AndJoin<PreferencesEntity, string>(customer => customer.Id, preferences => preferences.CustomerId, JoinType.Outer)
+```
+
+> Coming Soon: Joins to collections of other entities
+
+### Where
+
+The `Where` methods creates conditions for the query. 
+
+QueryAny supports multiple where statements that can be logically `AND`ed and logically `OR`ed together, and even supports nested where statementsfor supporting complex conditions.
+
+Any datatype of any field in the entity can be used in the evaluation of the condition.
+
+Several evaluation operators are supported: `EqualTo`, `GreaterThan`, `GreaterThanEqualTo`, `LessThan`, `LessThanEqualTo`, `NotEqualTo`
+
+> Constraint: there must be at least one `Where` or `WhereAll` statement in the query.
+
+**Example: simple logical conditional**
+
+```
+Query.From<CustomerEntity>()
+	.Where(customer => customer.Id, EqualTo, "25")
+	.OrWhere(customer => customer.Id, EqualTo, "75")
+```
+
+**Example: complex nested logical conditionals**
+
+```
+Query.From<CustomerEntity>()
+	.Where(customer => customer.Id, EqualTo, "25")
+	.OrWhere(subQuery =>
+		subQuery.Where(customer => customer.Id, NotEqualTo, "25")
+		.AndWhere(customer => customer.CreatedDateUc, GreaterThan, now))
+```
+
+### Select
+
+By default, all fields from all entities will be returned in query results. The use of the `Select` method is optional.
+
+Use `Select` method to restrict the fields returned in the query results.
+
+**Example: restricted fields of primary entity**
+
+```
+Query.From<CustomerEntity>()
+	.Where(customer => customer.Id, EqualTo, "25")
+	.Select(customer => customer.Id)
+	.Select(customer => customer.Name)
+```
+
+> Coming Soon: Selecting multiple properties from joined entities
+
