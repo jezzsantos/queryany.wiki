@@ -166,7 +166,14 @@ Would have a JSON model like this:
     }
 }
 ```
+### Notes to Implementers
 
+When implementing a Query or search method that uses `QueryAny.QueryClause` as an input for the query, the following notes should help decide how to structure the implementation.
 
+#### Query Method
 
- 
+1. if a null query is passed to a search function, then it should return no query results.
+1. `query.Options.IsEmpty` is a special case that indicates that there cannot be any `Where` conditions defined, and therefore the query should always return *no results*.
+1. `query.Wheres.Count == 0` indicates that there are no `Where` conditions defined, and therefore the query should return 1. all results* from the entity containers. However, `Join` rules also apply. (ie. inner, outer, left, right join rules need to be honored).
+1. Consider local efficiencies of fetching data from the repository, for that specific repository. For example, with a SQL database, the database itself may be best to operate Joins at the database.  Whereas, an in memory database, may just join in memory, since there is no latency in fetching the data.
+
