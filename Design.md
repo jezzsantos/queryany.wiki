@@ -85,7 +85,8 @@ Example: a fully fledged `QueryClause` like this:
                     subQuery.Where(customer => customer.Id, ConditionOperator.NotEqualTo, "25")
                         .AndWhere(customer => customer.CreatedDateUc, ConditionOperator.GreaterThan, DateTime.UtcNow))
                 .Select(customer => customer.Id)
-                .Select(customer => customer.Name);
+                .Select(customer => customer.Name)
+                .SelectFromJoin<PreferencesEntity>(customer => customer.AvatarPicture, preferences => preferences.Avatar)
 ```
 
 Would have a JSON model like this:
