@@ -98,9 +98,11 @@ Would have a JSON model like this:
             "Name": "customer",
             "Selects":
             [{
-                    "Name": "Id"
+                    "EntityName": "customer",
+                    "FieldName": "Id",
                 }, {
-                    "Name": "Name"
+                    "EntityName": "customer",
+                    "FieldName": "Name",
                 }
             ]
         }, {
@@ -119,7 +121,14 @@ Would have a JSON model like this:
             }
         }, {
             "Name": "preferences",
-            "Selects": [],
+            "Selects":
+            [{
+                    "EntityName": "preferences",
+                    "FieldName": "Avatar",
+                    "JoinedEntityName": "customer",
+                    "JoinedFieldName": "AvatarPicture",
+                }
+            ]
             "Join": {
                 "Left": {
                     "EntityName": "customer",
