@@ -90,13 +90,13 @@ Query.From<CustomerEntity>()
 	.Select(customer => customer.Name)
 ```
 
-## SelectAs (Projection)
+## SelectFromJoin (Projection)
 
-If another entity is joined to the primary entity, it is possible to project any field from the joined entity into the value of a field of the primary entity. This is one way aggregate entities can be constructed.
+If another entity is joined to the primary entity, it is possible to *project* any field from the joined entity into the value of a field of the primary entity. This is one way aggregate entities can be constructed.
 
-Use the `SelectAs` method to *project* a joined field into a field of the primary entity.
+Use the `SelectFromJoin` method to *project* a joined field into a field of the primary entity.
 
-> Note: If you define any `SelectAs` clauses, you must define all select clauses for all fields that you require in the result set.
+> Note: If you define any `SelectFromJoin` clauses, you must define all select clauses for all fields that you require in the result set.
 
 **Example: project a joined field into a field of the primary entity**
 
@@ -105,7 +105,7 @@ Query.From<CustomerEntity>()
         .Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
 	.Where(customer => customer.Id, EqualTo, "25")
 	.Select(customer => customer.Id)
-	.SelectAs<ProfileEntity>(profile => profile.Avatar, customer => customer.AvatarPicture)
+	.SelectFromJoin<ProfileEntity>(customer => customer.AvatarPicture, profile => profile.Avatar)
 ```
 
 ## Other Notes
