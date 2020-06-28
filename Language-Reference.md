@@ -16,13 +16,17 @@ The `From<TEntity>` method alone does not define any useful query, it must be co
 
 > Naming Rule: If no name is defined (ie.`INamedEntity.EntityName` returns null) QueryAny will derive the name of the entity collection from the class name. The convention is to name these classes `XXXEntity`, and if that convention is used, then the entity collection name will be derived as `XXX`. Otherwise, the entity collection name will be determined as the whole class name (in lowercase). 
 
-## Join (Aggregate)
+## Join
 
-The `From<TEntity>` method defines a primary entity in the repository, but you can aggregate that instance of the entity with fields from other entities defined in the repository (typically, in other logical containers). 
+The `From<TEntity>` method defines a primary entity in the repository, but you can also *filter* that instance of the entity with entities in other containers, or *aggregate* that instance of the entity with fields from other entities defined in the repository (typically, in other logical containers). 
 
-`Join` is similar in notion to a SQL JOIN except for the fact that you can only LEFT or INNER join on secondary entities, since RIGHT and OUTER joins do not guarantee that an instance of the primary entity (with a valid `Id` field) will be available in the result set.
+`Join` is similar in notion to a SQL JOIN except for the fact that you can only LEFT or INNER join on secondary entities, since RIGHT and OUTER joins 
 
-Once the primary entity is joined to other entities, use `SelectFromJoin` to define the aggregations themselves.
+(a) have no net effect when filtering
+
+(b) do not guarantee that an instance of the primary entity (with a valid `Id` field) will be available in the result set when *aggregating*
+
+Once the primary entity is joined to other entities, use `SelectFromJoin` to define any aggregations.
 
 > Constraint Only supports the logical joins (defined by set theory): `Inner (default)`, `Left`.
 
