@@ -1,4 +1,4 @@
-The following is a description of the QueryAny language, used by developers in their domain logic, to access data from any repository.
+The following is a description of the QueryAny language, used by developers in their domain logic, to access data from any repository implementation.
 
 ## From
 
@@ -10,23 +10,25 @@ A query must start by defining the primary entity being queried.
 Query.From<CustomerEntity>()
 ```
 
-The `From`<TEntity> method alone does not define any useful query, it must be combined with a `Join()` or '`Where()` method call.
+The `From<TEntity>` method alone does not define any useful query, it must be combined with a `Join()` or '`Where()` method call.
 
-`TEntity` must implement `INamedEntity` that defines the name of the entity in the repository.
+`TEntity` must implement `INamedEntity` that defines the name of the entity collection in the repository.
 
-> Naming Rule: If no name is defined (ie.`INamedEntity.EntityName` returns null) QueryAny will derive the name of the entity from the class name. The convention is to name these classes `XXXEntity`, and if that convention is used, then the entity name will be derived as `XXX`. Otherwise, the name of the entity will be assumed to be `Unknown`. 
+> Naming Rule: If no name is defined (ie.`INamedEntity.EntityName` returns null) QueryAny will derive the name of the entity collection from the class name. The convention is to name these classes `XXXEntity`, and if that convention is used, then the entity collection name will be derived as `XXX`. Otherwise, the entity collection name will be determined as the whole class name (in lowercase). 
 
-## Join
+## Join (Aggregate)
 
-The `From<TEntity>` method defines a primary entity in the repository, but you can also join on any field of that entity to another entity in the repository. This allows you to logically join data in the query results across several entities in the repository.
+The `From<TEntity>` method defines a primary entity in the repository, but you can aggregate that instance of the entity with fields from other entities defined in the repository (typically, in other logical containers). 
+
+`Join` is similar in notion to a SQL JOIN except for the fact that you can only LEFT or INNER join on secondary entities, since RIGHT and OUTER joins do not guarantee that an instance of the primary entity (with a valid `Id` field) will be available in the result set.
+
+Once the primary entity is joined to other entities, use `SelectFromJoin` to define the aggregations themselves.
+
+> Constraint Only supports the logical joins (defined by set theory): `Inner (default)`, `Left`.
 
 > Constraint: You can only join on another entity once.
 
-> Note: Referential Integrity between entities in a repository is a concern of the repository implementation only - QueryAny does not understand, nor enforce referential integrity.
-
-QueryAny does support the 4 logical joins (defined by SQL and set theory): `Inner (default)`, `Left`, `Right` and `Outer`.
-
-> Note: Inner joins are the default unless otherwise stated.
+> Note: Referential Integrity between entities in a repository is a concern of the repository implementation - QueryAny does not understand, assume nor enforce referential integrity between entities.
 
 **Example: single join to get another entity (in a one-to-one relationship)**
 
@@ -43,13 +45,11 @@ Query.From<CustomerEntity>()
 	.AndJoin<PreferencesEntity, string>(customer => customer.Id, preferences => preferences.CustomerId, JoinType.Outer)
 ```
 
-> Coming Soon: Joins to collections of other entities
-
 ## Where
 
 The `Where` methods creates conditions for the query. 
 
-QueryAny supports multiple where statements that can be logically `AND`ed and logically `OR`ed together, and even supports nested where statementsfor supporting complex conditions.
+QueryAny supports multiple where statements that can be logically `AND`ed and logically `OR`ed together, and even supports nested where statements for supporting complex conditions.
 
 Any datatype of any field in the entity can be used in the evaluation of the condition.
 
@@ -90,13 +90,22 @@ Query.From<CustomerEntity>()
 	.Select(customer => customer.Name)
 ```
 
-## SelectFromJoin (Projection)
+Result:
 
-If another entity is joined to the primary entity, it is possible to *project* any field from the joined entity into the value of a field of the primary entity. This is one way aggregate entities can be constructed.
+```
+{
+  "Id": "25",
+  "Name": "Contoso"
+}
+```
+
+## SelectFromJoin (Aggregation)
+
+If another entity is joined (using `Join`) to the primary entity, it is possible to *project* any field from the joined entity into the value of a field of the primary entity. This is one way aggregate entities can be constructed.
 
 Use the `SelectFromJoin` method to *project* a joined field into a field of the primary entity.
 
-> Note: If you define any `SelectFromJoin` clauses, you must define all select clauses for all fields that you require in the result set.
+> Note: If you define any `SelectFromJoin` clauses, you must define all `Select` clauses for all other fields that you require in the result set.
 
 **Example: project a joined field into a field of the primary entity**
 
@@ -108,16 +117,25 @@ Query.From<CustomerEntity>()
 	.SelectFromJoin<ProfileEntity>(customer => customer.AvatarPicture, profile => profile.Avatar)
 ```
 
+Result:
+
+```
+{
+  "Id": "25",
+  "AvatarPicture": "http://server.com/avatars/25"
+}
+```
+
 ## Other Notes
 
 ### Get Aggregations
 
-If you decide that an instance of your implementation of `IStorage<TEntity>` should be creating an entity from an aggregate of collections from a specific repository, you may want to consider using a `QueryAny.QueryClause` in your implementation of `IStorage<TEntity>.Get(string id)`. 
+If you decide that an instance of your implementation of `IStorage<TEntity>` should be creating an entity from an aggregate of collections of other entities from a specific repository, then you may want to consider using a `QueryAny.QueryClause` in your implementation of `IStorage<TEntity>.Get(string id)`. 
 
 For example, executing this against your repository:
 ```
 var query = Query.From<CustomerEntity>()
                 .Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
-                .Where(customer => customer.Id, ConditionOperator.EqualTo, id)
+                .Where(customer => customer.Id, EqualTo, id)
 ```
 That way you can return an aggregate entity from the repository instead of just part of an entity from one collection in the repository.
