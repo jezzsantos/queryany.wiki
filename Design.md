@@ -182,6 +182,12 @@ When implementing a Query or Search method that uses `QueryAny.QueryClause` as a
 
 > The [StorageSpecBase](samples/ri/Storage.UnitTests/StorageSpecBase.cs) is a useful test specification to examine for testing any implementation of `IStorage<TEntity>`.
 
+### Dates and Times
+
+Not all storage technologies natively support storing and retrieving timezone information with dates and times. Most of these technologies assume that only UTC dates and times require storing.
+
+Thus all repositories in this library will assume that dates and times are first converted to UTC before storing. These stores will only return UTC dates and times, and no local timezone information will be stored.
+
 ### Query Method
 
 1. if a null query is passed to a search function, then it should return no query results.
