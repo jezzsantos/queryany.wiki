@@ -52,7 +52,7 @@ These are the capabilities that we assume developers are comfortable with accept
 There will be some capabilities that are supported by some types of repositories that are definitely not achievable across all types of repositories, and these are out of the scope of what QueryAny can do (or should) do.
 
 * Not navigating No-SQL graph repositories
-* Not optimizing for certain features of SQL: ???
+* Not optimizing for certain features of SQL: ??? (To Be listed here)
 
 ## Language Syntax
 
