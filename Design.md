@@ -93,19 +93,20 @@ Would have a JSON model like this:
 
 ```
 {
-    "Entities":
+    "PrimaryEntity": {
+        "Name": "customer",
+        "Selects":
+        [{
+                "EntityName": "customer",
+                "FieldName": "Id",
+            }, {
+                "EntityName": "customer",
+                "FieldName": "Name",
+            }
+        ]
+    },
+    "JoinedEntities":
     [{
-            "Name": "customer",
-            "Selects":
-            [{
-                    "EntityName": "customer",
-                    "FieldName": "Id",
-                }, {
-                    "EntityName": "customer",
-                    "FieldName": "Name",
-                }
-            ]
-        }, {
             "Name": "profile",
             "Selects": [],
             "Join": {
@@ -175,6 +176,7 @@ Would have a JSON model like this:
         "IsEmpty": false
     }
 }
+
 ```
 ## Notes to Implementers
 
