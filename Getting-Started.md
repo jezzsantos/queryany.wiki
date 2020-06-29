@@ -23,5 +23,8 @@ Tests use the test categories `Unit` or `Integration`.
 
 The solution is built the tests are run and the nuget is deployed by Appveyor.com.
 
+[![Build status](https://ci.appveyor.com/api/projects/status/qwg1wen94kfe52jp/branch/master?svg=true)](https://ci.appveyor.com/project/JezzSantos/queryany/branch/master)
+
+
 
    
