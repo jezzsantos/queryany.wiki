@@ -1,6 +1,6 @@
 In the design of QueryAny we aimed to achieve two things:
 1. A fluent **language** that developers can use to construct queries across various repository technologies.
-2. A programming **model** that repository developers can use to implement their `IStorage<TEntity>` repository implementations (using QueryAny).
+2. A programming **model** that repository developers can use to implement their `IStorage<TEntity>` repository implementations (using the QueryAny query language).
 
 # The Language
 
@@ -8,37 +8,41 @@ We wanted a familiar language to developers that looked and felt a little like L
 
 For example: we can't realistically expect to support all the optimization features of SQL (as a language) since No-SQL repositories would not be able to implement them (as SQL repositories would), so the language is necessarily restricted.
 
-> It is worth noting that when we try to include No-SQL repositories, we are specifically excluding No-SQL Graph repositories.
+> Note: It is worth noting that when we refer to No-SQL repositories, we are specifically excluding No-SQL Graph repositories.
 
-The language of QueryAny was necessarily designed to be a _fluent language_, to make it familiar to use, and to be highly discoverable for developers. (Unlike more flexible and variable languages like LINQ-to-SQL that often requires the developer to observe its capabilities in multiple examples in order to learn and access all its features).
+The language of QueryAny was necessarily designed to be a _fluent language_ in C#, to make it familiar to use, and to be highly discoverable for developers. (Unlike more flexible and variable languages like LINQ-to-SQL that often requires the developer to observe its capabilities in multiple examples in order to learn and access all its features). QueryAny will teach you how to use it!
 
 ## Design Assumptions
 
-It is always useful to state the assumptions that inform a design, so that consumers of the design can understand its applicability to their specific context, and expose its design, trade-offs, compromises and limitations.
+We have found that it is always useful to state the assumptions that inform design decisions, so that consumers of the design can understand its applicability to their specific context, and expose its design, trade-offs, compromises and limitations.
+
+No design is perfect, and we assume that too.
 
 ### Developer Motivations
 
-To define a generalised repository layer for access by your domain logic has many unquestionable advantages when designing and implementing many software products and services sustainably over time. These advantages are obtained by disciplines such as: separation of concerns, de-coupling, testability, inversion of control, layering, etc.
+To utilize a generalised repository layer for access by your domain logic has many unquestionable advantages when designing and implementing many software products and services sustainably over time. These advantages are obtained by disciplines such as: separation of concerns, de-coupling, testability, inversion of control, layering, etc.
 
-However, as with any design, there are general trade-offs that have to be made between: performance and maintainability to achieve these advantages. 
+However, as with any design, there are general trade-offs that have to be made between: performance and maintainability to achieve these advantages. Some purests will be very uncomfortable with this idea, and we accept that not everyone is at the same level of understanding or has the same level of tolerance for this trade-off.
 
-> As designs become more performance-optimized they also attract far more complexity and brittleness.
+> Note: It should be recognized that in general, as designs become more performance-optimized they also attract far more complexity and brittleness, and entering into this complexity should be deferred as long as possible to prevent premature increases in complexity that hinder velocity and progress ina codebase that may need to remain changeable.
 
-We assume that the developer using QueryAny understands these kinds of trade-offs over time in their software products and services, and is willing to compromise early performance-optimization over highly maintainable, flexible and ordered code base. That they also understand that when it comes to optimizing certain areas of their codebases, in those areas they also compromise maintainability and will introduce more complexity to attain the maximum performance-efficiencies that various technologies may provide.
+We assume that the developer using QueryAny understands these kinds of trade-offs over-time in their software products and services, and is willing to compromise early performance-optimization over having a highly maintainable, flexible and ordered codebase. That they also understand that when it comes to optimizing certain areas of their codebases, in those areas they also compromise maintainability and will introduce more complexity to attain the maximum performance-efficiencies that various technologies may provide.
 
-> Highly maintainable/ordered systems, can be performance-optimized in any area. But highly performance-optimized systems generally become far to complex and brittle to make maintainable some time later.
+> Note: Highly maintainable/ordered systems, can be performance-optimized in any area. But highly performance-optimized systems generally become far to complex and brittle to make maintainable some time later.
 
-If these design principles are not generally accepted, then developers won't find much value in repository patterns that are achievable with libraries like QueryAny.
+If these design principles are not generally accepted, then developers won't find much value in repository patterns that are achievable with libraries like QueryAny, and they will need to work far harder to keep complexity down in their codebases.
 
 ### Developer Acceptance
 
 These are the assumptions we have of the various repositories that are accessible by QueryAny:
 
-* We assume that a single repository (eg. database, or store) will contain one or more collections (eg. tables, buckets, containers, etc).
+* We assume that a single repository (eg. database, or store) will contain one or more 'collections' or related entities (eg. tables, buckets, containers, etc).
 * We assume that a developer will wish to search for and retrieve a **whole entity** from a single collection in the repository, OR
-* We assume that a developer may want to search for and retrieve an **aggregated entity** from several collections the repository (explicitly or implicitly related in the repository). 
-* We do not assume any repository implements referential integrity
-* We do not assume any repository implements normalisation.
+* We assume that a developer may want to search for and retrieve an **aggregated entity** from one or more collections the repository (explicitly or implicitly related in the repository).
+* We do not assume that any repository implements referential integrity
+* We do not assume that any repository implements normalisation.
+* We do not assume that any repository supports in-process processing of entities (like SQL Server does), and this may require many of these capabilities to be done by the client in memory.
+* We assume that memory is now a cheap commodity and compute resources have cheap access to very much of it, and that in-memory repositories are fast replacing slow disk bases stores (like SQL Server).
 
 ### Capabilities & Features
 
@@ -48,8 +52,10 @@ These are the capabilities that we assume developers are comfortable with accept
 * Be able to query for a partial single entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Field Selection`
 * Be able to query for an whole aggregate entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Entity Joining`
 * Be able to query for an partial aggregate entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Entity Joining` | `Field Selection`
+* Be able to select all or some of the parts of a single/aggregate entity, for efficiency.
+* Be able to control the numbers of entities returned, and the 'page' in a large result set.
 
-There will be some capabilities that are supported by some types of repositories that are definitely not achievable across all types of repositories, and these are out of the scope of what QueryAny can do (or should) do.
+> Note: There will be some capabilities that are supported by some types of repositories that are definitely not achievable across all types of repositories, and these are out of the scope of what QueryAny can do (or should) do.
 
 * Not navigating No-SQL graph repositories
 * Not optimizing for certain features of SQL: ??? (To Be listed here)
@@ -68,9 +74,9 @@ But to do any of this you will need an object model in code that describes the d
 
 ## QueryClause
 
-The `QueryClause` defines the entire query, and is the root of the model.
+The `QueryClause` defines the entire query and is the root of the model.
 
-Each query will include the information about all the `Entities` involved (the **primary entity** and any joined entities), and will include all the data about each of the `Where` conditions, and any `Options`.
+Each query will include the information about all the `Entities` involved (the **primary entity** and any **joined entities**), and will include all the data about each of the `Where` conditions, and any other supported features.
 
 In essence, you would navigate into a specific entity to discover information about its specific `Join`, and its `Selects`.
 
