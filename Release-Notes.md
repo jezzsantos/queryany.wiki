@@ -1,6 +1,6 @@
 # 1.0.0
 
-# New
+## New
 
 QueryAny is now released in its first version. 
 
