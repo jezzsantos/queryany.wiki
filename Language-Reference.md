@@ -22,9 +22,9 @@ The `From<TEntity>` method defines a primary entity in the repository, but you c
 
 `Join` is similar in notion to a SQL JOIN except for the fact that you can only LEFT or INNER join on secondary entities, since RIGHT and OUTER joins 
 
-(a) have no net effect when filtering
+(a) have no net effect when filtering.
 
-(b) do not guarantee that an instance of the primary entity (with a valid `Id` field) will be available in the result set when *aggregating*
+(b) do not guarantee that an instance of the primary entity (with a valid `Id` field) will be available in the result set when *aggregating*.
 
 Once the primary entity is joined to other entities, use `SelectFromJoin` to define any aggregations.
 
