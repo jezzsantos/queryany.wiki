@@ -23,6 +23,38 @@ Use your IDE or favorite test runner or (`vstest.console.exe` on the command lin
 
 Tests use the test categories `Unit` or `Integration`.
 
+# Versioning the Code
+
+We use the 2 dot semver versioning scheme for Nuget packages.
+
+Each build in CI automatically increments the last build number of the version.
+
+The version number is centralized in `src\GlobalAssemblyInfo.cs` 
+
+We maintain this specific versioning strategy:
+
+For patch or minor releases:
+
+* Increment the 3-dot `[AssemblyFileVersion]` to the next whole minor or patch number (i.e 1.1.0 or 2.3.6).
+* Increment the 2-dot `[AssemblyInformationalVersion]` to the next whole minor or patch number (i.e 1.1.0 or 2.3.6).
+
+For major releases:
+
+* Increment the 3-dot `[AssemblyVersion]` to the next whole major number only (i.e 1.0.0.0 or 2.0.0.0).
+* Increment the 3-dot `[AssemblyFileVersion]` to the next whole major number only (i.e 1.0.0.0 or 2.0.0.0).
+* Increment the 2-dot `[AssemblyInformationalVersion]` to the next whole major number only (i.e 1.0.0 or 2.0.0).
+
+Process:
+
+On the `master` branch:
+
+1. Make the version change to `GlobalAssemblyInfo.cs`
+1. Commit your change to this file. (This file must be the only file in the commit).
+1. Label the branch with a label text the same as the `[AssemblyInformationalVersion]`.
+1. Push your commit to origin.
+
+> Note: The CI server will build and test the project, and if successful, publish the new version to NuGet automatically.
+
 # CI Server
 
 The solution is built the tests are run and the nuget is deployed to [NuGet.org](https://nuget.org) by [Appveyor](http://appveyor.com).
