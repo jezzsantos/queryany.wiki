@@ -8,7 +8,8 @@ You will need the following development tools to build, run and test QueryAny:
 
 * An IDE like: Visual Studio 2019 or Jetbrains Rider, or any other IDE with which you can load .Net Core projects and edit text files.
 * An IDE like: Visual Studio 2019 or Jetbrains Rider, or any other IDE with which you can run MSTest tests
-* Install the Azure Cosmos DB Emulator. [Download](https://aka.ms/cosmosdb-emulator)
+* Install the `Azure Storage Emulator` locally to run the tests. Available for [download here](https://go.microsoft.com/fwlink/?linkid=717179&clcid=0x409).
+* Install the `Azure Cosmos DB Emulator` locally to run the tests. Available for [download here](https://aka.ms/cosmosdb-emulator)
 
 # Build the code
 
@@ -22,6 +23,10 @@ All unit and integration tests are MSTest tests.
 Use your IDE or favorite test runner or (`vstest.console.exe` on the command line) to run all the tests in all the test projects of the solution `src\QueryAny.sln`.
 
 Tests use the test categories `Unit` or `Integration`.
+
+> Configuration for local storage servers is in the project `Storage.UnitTests`, in the file `appsettings.json`. Change these values to match your local installations, if you have changed the defaults.
+
+> Note: When running the tests on `Storage.IntegrationTests` you will need to give your IDE elevated privileges to run the Azure Cosmos DB Emulator and Azure Storage Emulator during a test run.
 
 # Versioning the Code
 
