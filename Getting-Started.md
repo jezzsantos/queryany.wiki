@@ -10,6 +10,7 @@ You will need the following development tools to build, run and test QueryAny:
 * An IDE like: Visual Studio 2019 or Jetbrains Rider, or any other IDE with which you can run MSTest tests
 * Install the `Azure Storage Emulator` locally to run the tests. Available for [download here](https://go.microsoft.com/fwlink/?linkid=717179&clcid=0x409).
 * Install the `Azure Cosmos DB Emulator` locally to run the tests. Available for [download here](https://aka.ms/cosmosdb-emulator)
+* Install `Redis Server` locally to run the tests. Available for [download here](https://redis.io/download)
 
 # Build the code
 
