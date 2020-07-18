@@ -130,6 +130,45 @@ Result:
 }
 ```
 
+## Take and Skip
+
+You can paginate returned results by specifying  `Take` and `Skip` 
+
+**Example: requesting first page of results**
+
+```
+Query.From<CustomerEntity>()
+        .Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
+	.Where(customer => customer.Id, EqualTo, "25")
+	.Take(100)
+```
+
+**Example: requesting 3rd page of results**
+
+```
+Query.From<CustomerEntity>()
+        .Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
+	.Where(customer => customer.Id, EqualTo, "25")
+	.Skip(200).Take(100)
+```
+
+## OrderBy
+
+You can order returned results by specifying `OrderBy()`
+
+> Constraint: You can only order on fields of the primary entity.
+>
+> Constraint: You cannot order of fields that are not included in `Select` or `SelectFromJoin` lists
+
+**Example:** 
+
+ ```
+Query.From<CustomerEntity>()
+        .Join<ProfileEntity, string>(customer => customer.Id, profile => profile.CustomerId)
+	.Where(customer => customer.Id, EqualTo, "25")
+	.OrderBy(customer => customer.Name)
+ ```
+
 ## Other Notes
 
 ### Get Aggregations

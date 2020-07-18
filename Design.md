@@ -183,6 +183,14 @@ Would have a JSON model like this:
             ]
         }
     ],
+    "ResultOptions": {
+        "Skip": 0,
+        "Take": -1,
+        "Order": {
+        	"By": "CreatedAtUtc",
+        	"Direction" : "Ascending"
+        }
+    },
     "Options": {
         "IsEmpty": false
     }
@@ -193,13 +201,13 @@ Would have a JSON model like this:
 
 When implementing a Query or Search method that uses `QueryAny.QueryClause` as an input to define the query, the following notes should help decide how to structure the implementation.
 
-> The [AnyStorageBaseSpec](https://github.com/jezzsantos/queryany/blob/master/samples/ri/Storage.UnitTests/AnyStorageBaseSpec.cs) is a useful test specification to examine for testing any implementation of `IStorage<TEntity>`.
+> The [AnyStorageBaseSpec](https://github.com/jezzsantos/queryany/blob/master/samples/ri/Storage.IntegrationTests/AnyStorageBaseSpec.cs) is a useful test specification to examine for testing any implementation of `IStorage<TEntity>`.
 
 ### Dates and Times
 
-Not all storage technologies natively support storing and retrieving timezone information with dates and times. Most of these technologies assume that only UTC dates and times require storing.
+Not all storage technologies natively support storing and retrieving time zone information with dates and times. Most of these technologies assume that only UTC dates and times require storing.
 
-Thus all repositories in this library will assume that dates and times are first converted to UTC before storing. These stores will only return UTC dates and times, and no local timezone information will be stored.
+Thus all repositories in this library will assume that dates and times are first converted to UTC before storing. These stores will only return UTC dates and times, and no local time zone information will be stored.
 
 ### Query Method
 
@@ -209,3 +217,6 @@ Thus all repositories in this library will assume that dates and times are first
 1. Consider local efficiencies of fetching data from the repository, for that specific repository. For example, with a SQL database, the database itself may be best to operate Joins at the database.  Whereas, an in memory database, may just join in memory, since there is no latency in fetching the data.
 1. If `query.Selects.Count == 0` then populate all properties of the entity with their respective values from the store.
 1. If `query.Selects.Count > 0` then populate only those selected properties with their respective values from the store (also, do mapping of property values from any joined selects) but do NOT set any other properties to their respective values, leaving them with their default values.
+1. If `query.ResultOptions.Order.By == null` then assume that ordering is by `CreatedAtUtc` and `Ascending`.
+1. When ordering results, and there are selected fields, then only order results if the `Order.By` field is included in a combined list of fields from  `Select` and `SelectWithJoin` statements. Otherwise order results according to the `Order` options.
+1. TBD
