@@ -38,9 +38,9 @@ These are the assumptions we have of the various repositories that are accessibl
 
 * We assume that a single repository (eg. database, or store) will contain one or more 'collections' or related entities (eg. tables, buckets, containers, etc).
 * We assume that a developer will wish to search for and retrieve a **whole entity** from a single collection in the repository, OR
-* We assume that a developer may want to search for and retrieve an **aggregated entity** from one or more collections the repository (explicitly or implicitly related in the repository).
+* We assume that a developer may want to search for and retrieve an **aggregated entity** from one or more collections the repository (explicitly or implicitly related in the same repository).
 * We do not assume that any repository implements referential integrity
-* We do not assume that any repository implements normalisation.
+* We do not assume that any repository implements normalization.
 * We do not assume that any repository supports in-process processing of entities (like SQL Server does), and this may require many of these capabilities to be done by the client in memory.
 * We assume that memory is now a cheap commodity and compute resources have cheap access to very much of it, and that in-memory repositories are fast replacing slow disk bases stores (like SQL Server).
 
@@ -52,18 +52,19 @@ These are the capabilities that we assume developers are comfortable with accept
 * Be able to query for a partial single entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Field Selection`
 * Be able to query for an whole aggregate entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Entity Joining`
 * Be able to query for an partial aggregate entity from a repository. Requires -> `Entity Naming` | `Field Conditions` | `Entity Joining` | `Field Selection`
-* Be able to select all or some of the parts of a single/aggregate entity, for efficiency.
-* Be able to control the numbers of entities returned, and the 'page' in a large result set.
+* Be able to select all or some of the parts of a single/aggregate entity, for efficiency. Requires -> `Field Selection`
+* Be able to order by only one field in the result set. Requires -> `Ordering`
+* Be able to limit the number of entities returned, and offset to a 'page' of results in a large result sets. Requires -> `Limiting | Offsetting`
 
 > Note: There will be some capabilities that are supported by some types of repositories that are definitely not achievable across all types of repositories, and these are out of the scope of what QueryAny can do (or should) do.
 
 * Not navigating No-SQL graph repositories.
 * Not supporting all possible data types.
-* No deep querying in document databases, only top level fields
+* Not supporting deep querying into documents in document databases. Only querying top level fields of document.
 * Not optimizing for certain features of SQL: 
     * OUTER and RIGHT joins
     * Sub select statements
-    * etc 
+    * Views, Stored Procedures, Functions, etc.
 
 ## Language Syntax
 
@@ -98,6 +99,8 @@ Example: a fully fledged `QueryClause` like this:
                 .Select(customer => customer.Id)
                 .Select(customer => customer.Name)
                 .SelectFromJoin<PreferencesEntity>(customer => customer.AvatarPicture, preferences => preferences.Avatar)
+                .Take(100).Skip(0)
+                .OrderBy(customer => customer.Id)
 ```
 
 Would have a JSON model like this:
@@ -185,9 +188,9 @@ Would have a JSON model like this:
     ],
     "ResultOptions": {
         "Skip": 0,
-        "Take": -1,
+        "Take": 100,
         "Order": {
-        	"By": "CreatedAtUtc",
+        	"By": "Id",
         	"Direction" : "Ascending"
         }
     },
@@ -195,7 +198,6 @@ Would have a JSON model like this:
         "IsEmpty": false
     }
 }
-
 ```
 ## Notes to Implementers
 
