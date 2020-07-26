@@ -189,7 +189,7 @@ Would have a JSON model like this:
     "ResultOptions": {
         "Skip": 0,
         "Take": 100,
-        "Order": {
+        "OrderBy": {
         	"By": "Id",
         	"Direction" : "Ascending"
         }

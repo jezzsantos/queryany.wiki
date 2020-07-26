@@ -158,7 +158,7 @@ You can order returned results by specifying `OrderBy()`
 
 > Constraint: You can only order on fields of the primary entity.
 >
-> Constraint: You cannot order of fields that are not included in `Select` or `SelectFromJoin` lists
+> Constraint: You cannot order on fields that are not included in `Select` or `SelectFromJoin` lists (if any of these are defined)
 
 **Example:** 
 
@@ -168,6 +168,7 @@ Query.From<CustomerEntity>()
 	.Where(customer => customer.Id, EqualTo, "25")
 	.OrderBy(customer => customer.Name)
  ```
+
 
 ## Other Notes
 
