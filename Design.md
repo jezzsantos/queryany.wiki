@@ -221,4 +221,4 @@ Thus all repositories in this library will assume that dates and times are first
 1. If `query.Selects.Count > 0` then populate only those selected properties with their respective values from the store (also, do mapping of property values from any joined selects) but do NOT set any other properties to their respective values, leaving them with their default values.
 1. If `query.ResultOptions.Order.By == null` then assume that ordering is by `CreatedAtUtc` and `Ascending`.
 1. When ordering results, and there are selected fields, then only order results if the `Order.By` field is included in a combined list of fields from  `Select` and `SelectWithJoin` statements. Otherwise order results according to the `Order` options.
-1. TBD
+1. If `query.SelectFromJoin` is used and the joined value from the joined container either does not exist, then the primary container value keeps it original value, and is not overwritten. 

@@ -111,6 +111,8 @@ Use the `SelectFromJoin` method to *project* a joined field into a field of the 
 
 > Note: If you define any `SelectFromJoin` clauses, you must define all `Select` clauses for all other fields that you require in the result set.
 
+> Constraint: If the joined row does not exist, then the value of the joined field remains the value read for the primary entity. 
+
 **Example: project a joined field into a field of the primary entity**
 
 ```
