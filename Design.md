@@ -205,11 +205,15 @@ When implementing a Query or Search method that uses `QueryAny.QueryClause` as a
 
 > The [AnyStorageBaseSpec](https://github.com/jezzsantos/queryany/blob/master/samples/ri/Storage.IntegrationTests/AnyStorageBaseSpec.cs) is a useful test specification to examine for testing any implementation of `IStorage<TEntity>`.
 
-### Dates and Times
+### Dates and Times are UTC only
 
-Not all storage technologies natively support storing and retrieving time zone information with dates and times. Most of these technologies assume that only UTC dates and times require storing.
+Not all storage technologies natively support storing and retrieving time zone information with dates and times. Most of these technologies may assume that only UTC dates and times require storing.
 
-Thus all repositories in this library will assume that dates and times are first converted to UTC before storing. These stores will only return UTC dates and times, and no local time zone information will be stored.
+> Constraint: Storing time zone information in `DateTime` is not supported in any repository. However, you can still use `DateTimeOffset` to store time zone information.
+
+Thus, all repositories in this library will assume that dates and times are first converted (by the caller) to UTC before storing. These repositories will assume that `dateTime` are specified in UTC times, then store the UTC time and return only UTC `DateTime` values (`Kind == DateTimeKind.Utc`), except when the value is `DateTime.MinValue` this will be returned as `Kind == DateTimeKind.Unspecified`.
+
+> `DateTime.MinValue` is not meant to represent an real point in time, it is used as a default value only, so its `Kind` should not signify any meaning to any code consuming it. Thus we are choosing to specify that it has`Kind == DateTimeKind.Unspecified` to continue to support consuming code.    
 
 ### Query Method
 
