@@ -1,3 +1,17 @@
+# 1.0.2
+
+## Improvements
+
+* Added `Take()` and `Skip()`
+* Changed mechanism for naming an collection on an entity type, by adding `EntityNameAttribute`
+* Removed creation constraints on `IPersistableEntity` 
+
+## Fixes
+
+* Changed types of `Limit` and `Offset` from `long` to `int`
+* Changed `Guard` methods
+* Fixed  errors in `DateTimeExtensions`
+
 # 1.0.0
 
 ## New
