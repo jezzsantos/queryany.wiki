@@ -4,17 +4,17 @@ Here we demonstrate what a codebase may look like that makes use of **QueryAny**
 
 Imagine that you are building an API (in your favorite Web API framework - ours is [ServiceStack](www.servicestack.net)). 
 
-At some "layer" of that architecture you are going to implement some domain objects, domain entities to model the real world. 
+At some "layer" of that architecture you are going to implement some domain objects - domain entities to model the real world. 
 
 Let's say for the sake of this reference, that you are building a new product to help people find and borrow cars, in a "Car Sharing" product. 
 
 The main API resource and the main domain object you decide to define is around `Cars` themselves. 
 
-So, you might have an API endpoint that returns a list of *available* `Cars` that are currently available in your area for users to rent. 
+So, you might have an API endpoint that returns a list of *Available* `Cars` that are currently available in your area for users to rent. 
 
-Now, forgetting the specific Web API framework that you are using. After the incoming HTTP call is authorized, the user is identified, and rate limited etc, you might decide to forward the API call directly to your domain object called `Cars` to deal with the request. (We are obviously going to hide other details in this call chain too, just for simplicity).
+Now, forgetting the specific Web API framework that you are using. After the incoming HTTP call is authorized and the user is identified you might decide to forward the API call directly to your application layer called `CarsApplication` to deal with the request. (We are obviously going to hide other details in this call chain too, just for simplicity).
 
-OK, so we will demonstrate how that kind of domain code looks, and hint at how would approach the delicate matter of isolating our domain objects from any web or persistence technologies, and properly encapsulate and distributes the knowledge about how the state of these objects is persisted. 
+OK, so we will demonstrate how that kind of application and domain code looks, and hint at how you would approach the delicate matter of isolating your domain objects from any web or persistence technologies, properly encapsulating and distributing the knowledge about how the state of these objects is persisted. 
 
 With that, you can just focus on applying your domain rules and workflows.
 
@@ -22,18 +22,19 @@ With that, you can just focus on applying your domain rules and workflows.
 
 ## Implementation
 
-So, its important to approach a new product by NOT using your past experience data modeling from relational tables and normalization. Instead, you need to focus on what your domain actually does, and how it behaves. Everything else is YAGNI at this point.
+So, its important to approach a new product by NOT using your past experience of data modeling your domain based upon relational tables and normalized table schema. Instead, you need to focus on what your domain actually does, and how it behaves. Everything else is YAGNI at this point. Your domain is the center of your software, not your database!
+
 Of course you are building a HTTP (REST) API but your domain cares very little about how its called, so we have to abstract away your web API details, and your persistence details. All that is left is the core of your domain, unfettered by databases, JSON and HTTP status codes. 
 
 So, now that you are not thinking about your database anymore, and you can now focus on your domain. 
 
-We define 3 broad bounded layers here ([more details](https://github.com/jezzsantos/queryany/blob/master/samples/ri/README.md)): 
+We define 3 broad layers an boundaries here ([more details](https://github.com/jezzsantos/queryany/blob/master/samples/ri/README.md)): 
 
-1. **Infrastructure**: which is where your REST API endpoints/operations are and where your database adapters are. This layer changes remarkably frequently as you product grows, and as technologies advance.
+1. **Infrastructure**: which is where your REST API endpoints/operations are and where your database adapters are. This layer changes remarkably frequently as you product grows, and as platforms/libraries/frameworks advance.
 
-2. **Application**: where you provide the main interface to the actual app you are building. Be that a desktop application, a web API or a Mobile App. (We are not talking about .NET project types, we are talking about the deployed things that expose parts of your domain to a specific sets of users.) This layer changes as you change how you deploy your software and as you come to learn about your customers and markets.
+2. **Application**: where you provide the main interface to the actual app you are building. Be that a desktop application, a web API or a Mobile App. (We are not talking about .NET project types, we are talking about the deployed things that expose parts of your domain to a specific sets of users.) This layer changes as you change what software you deploy and as you come to learn about your customers and markets better.
 
-3. **Domain**: the core part of your product, that models some aspect of how the real world works. Ideally centralized somewhere in the cloud. This layer will change very slowly over time (at the rate you learn about it in fact), but most importantly this software is never repeated anywhere else, and has the longest lifespan of all software.  
+3. **Domain**: the core part of your product, that models some aspect of how the real world works. Ideally centralized somewhere in the cloud. This layer will change very slowly over time (in fact, at the rate you and your team learn about the domain), but most importantly this software is never repeated anywhere else. It has the longest lifespan of all the software you will right. Which means you spend most of your time writing it carefully and properly.  
 
 So, In your "Application Layer", you might define the `CarsApplication` object something like this:
 
@@ -54,7 +55,7 @@ public class CarsApplication : ApplicationObject
 
 >  And, where `SearchOptions` provides options for the caller to: limit, sort, order, etc, and `GetOptions` provides options for the caller to expand the hierarchy of the returned entities in the result set, should the result set return child resources. These are pretty standard things for an API to want to provide control of to its callers. Don't worry about this stuff just yet. It is optional.
 
-Now, `IStorage<TEntity>` is your generic interface to access all the things you might want to do with your persistence layer. 
+Now, `IStorage<TEntity>` is your repository to access all the things you might want to do with your persistence layer. 
 
 >  Obviously, the real instance of this thing will be injected by your DI container into your production code at runtime (which you would always be using of course, to decouple your domain objects from their adapters to any IO repositories that they need to use - right?).
 
