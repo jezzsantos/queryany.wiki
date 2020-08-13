@@ -201,28 +201,52 @@ Would have a JSON model like this:
 ```
 ## Notes to Implementers
 
-When implementing a Query or Search method that uses `QueryAny.QueryClause` as an input to define the query, the following notes should help decide how to structure the implementation.
+When implementing a Query or Search method that uses `QueryAny.QueryClause` as an input to define the query, the following guidance should help decide how to structure the implementation.
 
-> The [AnyStorageBaseSpec](https://github.com/jezzsantos/queryany/blob/master/samples/ri/Storage.IntegrationTests/AnyStorageBaseSpec.cs) is a useful test specification to examine for testing any implementation of `IStorage<TEntity>`.
+> The [AnyStorageBaseSpec](https://github.com/jezzsantos/queryany/blob/master/samples/ri/Storage.IntegrationTests/AnyStorageBaseSpec.cs) is a test specification to comply with for testing any implementation of `IStorage<TEntity>`.
+
+### Supported Data Types
+
+The following data types will need to be supported both in persistence (hydration/rehydration) and in the query language itself, as properties on an entity `IPersistableEntity`:
+
+- `null`  (for any data type)
+- `string`
+- `bool` and `bool?`
+- `Guid` and `Guid?`
+- `DateTime` and `DateTime?`
+- `DateTimeOffset` and `DateTimeOffset?`
+- `int` and `int?`
+- `long` and `long?`
+- `double` and `double?`
+- `byte[]`
+- `Guid` and `Guid?`
+- `IPersistableValueObject` 
+- Any other data type, known as a Complex data type. (`IsComplexStorageType` defines these types)
 
 ### Dates and Times are UTC only
 
 Not all storage technologies natively support storing and retrieving time zone information with dates and times. Most of these technologies may assume that only UTC dates and times require storing.
 
-> Constraint: Storing time zone information in `DateTime` is not supported in any repository. However, you can still use `DateTimeOffset` to store time zone information.
+> Constraint: Storing time zone information in `DateTime` is not supported in any repository. However, you can still use `DateTimeOffset` to store date and times with time zone information.
 
-Thus, all repositories in this library will assume that dates and times are first converted (by the caller) to UTC before storing. These repositories will assume that `dateTime` are specified in UTC times, then store the UTC time and return only UTC `DateTime` values (`Kind == DateTimeKind.Utc`), except when the value is `DateTime.MinValue` this will be returned as `Kind == DateTimeKind.Unspecified`.
+Thus, all repositories in this library will assume that `DateTime` values are first converted (by the caller) to UTC before storing. 
+
+These repositories will then store the UTC time. 
+
+They will then return only UTC `DateTime` values (`Kind == DateTimeKind.Utc`), except when the value is `DateTime.MinValue` this will be returned as `Kind == DateTimeKind.Unspecified`.
 
 > `DateTime.MinValue` is not meant to represent an real point in time, it is used as a default value only, so its `Kind` should not signify any meaning to any code consuming it. Thus we are choosing to specify that it has`Kind == DateTimeKind.Unspecified` to continue to support consuming code.    
 
 ### Query Method
 
-1. if a null query is passed to a search function, then it should return no query results.
-1. `query.Options.IsEmpty` is a special case that indicates that there cannot be any `Where` conditions defined, and therefore the query should always return *no results*.
-1. `query.Wheres.Count == 0` indicates that there are no `Where` conditions defined, and therefore the query should return 1. all results* from the entity containers. However, `Join` rules also apply. (ie. inner, outer, left, right join rules need to be honored).
-1. Consider local efficiencies of fetching data from the repository, for that specific repository. For example, with a SQL database, the database itself may be best to operate Joins at the database.  Whereas, an in memory database, may just join in memory, since there is no latency in fetching the data.
-1. If `query.Selects.Count == 0` then populate all properties of the entity with their respective values from the store.
-1. If `query.Selects.Count > 0` then populate only those selected properties with their respective values from the store (also, do mapping of property values from any joined selects) but do NOT set any other properties to their respective values, leaving them with their default values.
-1. If `query.ResultOptions.Order.By == null` then assume that ordering is by `CreatedAtUtc` and `Ascending`.
+Guidance for implementing a query method of your repository that takes this form: `QueryResults<TEntity> Query(QueryClause<TEntity> query);`
+
+1. if a null query is passed to a search function, then it should return *empty results* (but not null).
+1. `query.Options.IsEmpty` is a special case that indicates that there cannot be any `Where` conditions defined, and therefore the query should always return *empty results*.
+1. `query.Wheres.Count == 0` indicates that there are no `Where` conditions defined, and therefore the query should return *all results* from the entity container. However, `Join` rules also apply. (ie. inner, left join rules still need to be honored).
+1. Consider local efficiencies of fetching data from the repository, for that specific repository. For example, with a SQL database, the database itself may be best to operate Joins, filtering, ordering etc. at the database. Whereas, an in memory database, may just join in memory, since there is no latency in fetching the data.
+1. If `query.Selects.Count == 0` then populate *all properties* of the entity from container with their respective values from the store.
+1. If `query.Selects.Count > 0` then populate only the *selected properties* with their respective values from the store (also, do mapping of property values from any joined selects) but do NOT set any other properties to their respective values, leaving them with their default values.
+1. If `query.ResultOptions.Order.By == null` then assume that ordering is always by `CreatedAtUtc` and `Ascending`.
 1. When ordering results, and there are selected fields, then only order results if the `Order.By` field is included in a combined list of fields from  `Select` and `SelectWithJoin` statements. Otherwise order results according to the `Order` options.
-1. If `query.SelectFromJoin` is used and the joined value from the joined container either does not exist, then the primary container value keeps it original value, and is not overwritten. 
+1. If `query.SelectFromJoin` is used and the joined value from the joined container either does not exist, then the primary container value keeps it original value, and is not overwritten.
