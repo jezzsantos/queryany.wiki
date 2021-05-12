@@ -57,9 +57,9 @@ QueryAny supports multiple where statements that can be logically `AND`ed and lo
 
 Any datatype of any field in the entity can be used in the evaluation of the condition.
 
-Several evaluation operators are supported: `EqualTo`, `GreaterThan`, `GreaterThanEqualTo`, `LessThan`, `LessThanEqualTo`, `NotEqualTo`
+Several evaluation operators are supported: `EqualTo`, `GreaterThan`, `GreaterThanEqualTo`, `LessThan`, `LessThanEqualTo`, `NotEqualTo`, `Like`
 
-> Constraint: there must be at least one `Where` or `WhereAll` statement in the query.
+> Constraint: there must be at least one `Where` statement, or one and only one `WhereAll` statement in the query.
 
 **Example: simple logical conditional**
 
