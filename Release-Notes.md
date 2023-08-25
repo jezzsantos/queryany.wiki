@@ -4,10 +4,21 @@
 
 * Upgraded to NET6.0
 * Reshuffled solution structure
+* Removed QueryAny.Primitives package and assembly, and made all extension methods internal
 * Moved from AppVeyor to Github Actions
 * Upgraded NuGet package dependencies (removed known vulnerabilities)
 * Closed: #13. Added the new `WhereNoOp` function
 * moved from master branch to main branch
+
+# 1.0.4
+
+## Improvements
+
+* Improvements to SqlServerRepository
+* Refactored Hydration/rehydration patterns
+* Added `IRecorder`
+* Added support for the LIKE operator
+
 
 # 1.0.2
 
