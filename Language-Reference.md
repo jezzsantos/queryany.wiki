@@ -79,6 +79,10 @@ Query.From<CustomerEntity>()
 		.AndWhere(customer => customer.CreatedDateUc, GreaterThan, now))
 ```
 
+> `WhereAll` method allows you to define that there will be no `Where` statements to make. It implies no filters at all. Thus, you cannot use `Where`, or `AndWhere`/`OrWhere` or `WhereAll` or `WhereNoOp` methods after using this method.
+> `WhereNoOp` is a convenience method that allows you to define that there are no `Where` statements to make yet. It is used in complex conditional statements. It implies no filters yet, but they may be added later (using `AndWhere`/`OrWhere`). Thus, you cannot use `Where`, or `WhereAll` or `WhereNoOp` methods after using this method.
+
+
 ## Select (Restriction)
 
 By default, all fields from the primary entity will be returned in query results. The use of the `Select` method is optional.
