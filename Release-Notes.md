@@ -1,3 +1,14 @@
+# 1.1.1
+
+## Improvements
+
+* Upgraded to NET6.0
+* Reshuffled solution structure
+* Moved from AppVeyor to Github Actions
+* Upgraded NuGet package dependencies (removed known vulnerabilities)
+* Closed: #13. Added the new `WhereNoOp` function
+* moved from master branch to main branch
+
 # 1.0.2
 
 ## Improvements
